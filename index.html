@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>雷电3 - 飞机射击游戏</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+        }
+        
+        #gameContainer {
+            position: relative;
+        }
+        
+        #gameCanvas {
+            border: 2px solid #333;
+            background: linear-gradient(180deg, #001122 0%, #003366 100%);
+            touch-action: none;
+        }
+        
+        #gameUI {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: white;
+            font-size: 18px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            line-height: 1.4;
+        }
+        
+        #gameOver {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            text-align: center;
+            display: none;
+            background: rgba(0,0,0,0.8);
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        #startScreen {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            text-align: center;
+            background: rgba(0,0,0,0.9);
+            padding: 30px;
+            border-radius: 10px;
+        }
+        
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px;
+        }
+        
+        button:hover {
+            background: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+        
+        <div id="gameUI">
+            <div>分数: <span id="score">0</span></div>
+            <div>生命: <span id="lives">3</span></div>
+            <div>等级: <span id="level">1</span></div>
+            <div style="margin-top: 10px; border-top: 1px solid #444; padding-top: 5px;">
+                <div style="color: #FF4444;">主武器: <span id="primaryWeapon">宽火神炮 Lv.0</span></div>
+                <div style="color: #FFFF44;">副武器: <span id="secondaryWeapon">核导弹 Lv.0</span></div>
+            </div>
+            <div style="margin-top: 5px; font-size: 12px; color: #888;">
+                <div>Q:切换主武器 W:切换副武器</div>
+                <div>P:暂停游戏 X:使用炸弹</div>
+            </div>
+        </div>
+        
+        <div id="startScreen">
+            <h1>雷电3</h1>
+            <p>使用方向键移动，空格键射击</p>
+            <p style="font-size: 14px; color: #aaa;">Q键切换主武器 | W键切换副武器</p>
+            <div style="margin: 20px 0;">
+                <button onclick="showDifficultySelect()">开始游戏</button>
+                <button onclick="startTwoPlayerGame()">双人游戏</button>
+                <button onclick="showHighScores()">高分榜</button>
+                <button onclick="showSettings()">设置</button>
+                <button onclick="showTutorial()">教程</button>
+            </div>
+            <div style="margin: 20px 0; font-size: 12px; text-align: left; color: #888;">
+                <div style="color: #FF4444;">● 红色道具 = 宽火神炮</div>
+                <div style="color: #4444FF;">● 蓝色道具 = 激光</div>
+                <div style="color: #44FF44;">● 绿色道具 = 质子激光</div>
+                <div style="color: #FFFF44;">● 黄色道具 = 核导弹</div>
+                <div style="color: #44FFFF;">● 青色道具 = 追踪导弹</div>
+                <div style="color: #FF44FF;">● 紫色道具 = 雷达导弹</div>
+            </div>
+            <div style="margin: 10px 0; font-size: 11px; color: #666;">
+                <div>双人模式：玩家1 = 方向键+空格 | 玩家2 = WASD+左Shift</div>
+                <div>炸弹：按 X 键释放，按钮可获得</div>
+            </div>
+        </div>
+        
+        <div id="difficultyScreen" style="display: none;">
+            <h2>选择难度</h2>
+            <div style="margin: 20px 0;">
+                <button onclick="startGame('easy')" style="background: #4CAF50;">简单</button>
+                <button onclick="startGame('normal')" style="background: #2196F3;">普通</button>
+                <button onclick="startGame('hard')" style="background: #FF9800;">困难</button>
+                <button onclick="startGame('lunatic')" style="background: #F44336;">地狱</button>
+            </div>
+            <button onclick="showStartScreen()">返回</button>
+        </div>
+        
+        <div id="gameOver">
+            <h2>游戏结束</h2>
+            <p>最终分数: <span id="finalScore">0</span></p>
+            <button onclick="restartGame()">重新开始</button>
+        </div>
+    </div>
+    
+    <!-- 使用模块化版本 -->
+    <script type="module" src="src/index.js"></script>
+    
+    <!-- 旧版本（保留备份）
+    <script src="game.js"></script>
+    -->
+    
+    <!-- 音效系统 -->
+    <audio id="bgm" loop>
+        <source src="assets/bgm.mp3" type="audio/mpeg">
+        <source src="assets/bgm.ogg" type="audio/ogg">
+    </audio>
+    
+    <!-- 音效预加载 -->
+    <audio id="shoot" preload="auto">
+        <source src="assets/shoot.wav" type="audio/wav">
+    </audio>
+    <audio id="explosion" preload="auto">
+        <source src="assets/explosion.wav" type="audio/wav">
+    </audio>
+    <audio id="powerup" preload="auto">
+        <source src="assets/powerup.wav" type="audio/wav">
+    </audio>
+    <audio id="boss" preload="auto">
+        <source src="assets/boss.wav" type="audio/wav">
+    </audio>
+    <audio id="flashshot" preload="auto">
+        <source src="assets/flashshot.wav" type="audio/wav">
+    </audio>
+</body>
+</html>
